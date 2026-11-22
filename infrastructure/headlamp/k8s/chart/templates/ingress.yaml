@@ -14,6 +14,8 @@ spec:
   tls:
     - hosts: [{{ .Values.ingress.host | quote }}]
       secretName: {{ .Release.Name }}-tls
+    - hosts: [{{ printf "www.%s" .Values.ingress.host | quote }}]
+      secretName: {{ .Release.Name }}-www-tls
   rules:
     - host: {{ .Values.ingress.host | quote }}
       http:
@@ -36,6 +38,22 @@ spec:
                 # named after this release since the release name ("headlamp")
                 # already matches the subchart name (its fullname helper
                 # doesn't append the chart name again in that case).
+                name: {{ .Release.Name }}
+                port:
+                  number: 80
+                {{- end }}
+    - host: {{ printf "www.%s" .Values.ingress.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                {{- if .Values.scaleToZero.enabled }}
+                name: {{ .Release.Name }}-keda-proxy
+                port:
+                  number: 8080
+                {{- else }}
                 name: {{ .Release.Name }}
                 port:
                   number: 80
