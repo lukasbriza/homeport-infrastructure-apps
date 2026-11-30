@@ -89,6 +89,7 @@ its own Helm chart under infrastructure/headlamp/k8s/.
 
 5. The PR title and body are authored **as the user** — no Claude/AI attribution anywhere in
    the title, body, or trailers.
+6. Suggest the `reviewer` subagent (`/review`) before opening the PR.
 
 ## Common Mistakes
 

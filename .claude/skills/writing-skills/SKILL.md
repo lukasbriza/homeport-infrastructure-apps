@@ -16,6 +16,22 @@ A skill is a `SKILL.md` file in `.claude/skills/<skill-name>/SKILL.md` that teac
 - Creating a new skill for an undocumented repo area
 - Updating an existing skill that no longer matches the repo
 - Reviewing whether a skill is effective or has gaps
+- Deciding between a skill, a subagent, a slash command or a hook
+
+---
+
+## Which mechanism
+
+| Concern | Mechanism | Lives in |
+|---|---|---|
+| Durable knowledge the agent needs while working | skill | `.claude/skills/<name>/` |
+| Role with its own context + tool scope | subagent | `.claude/agents/<name>.md` |
+| Repeatable workflow invoked on demand | command | `.claude/commands/<name>.md` |
+| Deterministic lifecycle automation | hook | `.claude/hooks/` + `settings.json` |
+| Always-on project context | `CLAUDE.md` | repo root |
+
+A command needing more than ~40 lines of knowledge is a skill with a thin command in front.
+A task that burns lots of context before answering is a subagent.
 
 ---
 
@@ -72,6 +88,14 @@ Tables, code blocks, checklists — the main content.
 ## Common Mistakes
 What the agent gets wrong without this skill.
 ```
+
+Supporting files, loaded only when the skill points at them:
+
+| Subfolder | Use | Example |
+|---|---|---|
+| `references/` | per-topic detail the skill links to | `deploy-k8s/references/templates.md` |
+| `rules/` | one file per atomic rule, indexed by `SKILL.md` | `web-performance/rules/*.md` |
+| `scripts/` | executable the skill invokes | `sync-template/sync.sh` |
 
 ### Frontmatter Rules
 
@@ -146,7 +170,15 @@ Skills are loaded into context automatically. Every word costs tokens and compet
 | Skill | Area |
 |-------|------|
 | `commit-and-pr` | Conventional Commits, staging, PR shape |
+| `plan-project` | Brief → scoped plan → tasks as GitHub issues |
+| `deploy-k8s` | Helm chart, release workflow, Infisical, ArgoCD hand-off |
+| `sync-template` | Pull monorepo-template deltas into this repo |
 | `writing-skills` | How to create and maintain skills |
+
+Synced from the template but targeting JS/TS app code (not used here): `coding-conventions`,
+`web-performance`, `native-performance`, `design-to-figma`. Everything in `.claude/` is
+3-way merged on template sync, so local edits there can conflict — prefer a new skill for
+repo-specific knowledge.
 
 Before creating a new skill, check if the topic fits into an existing one. Extending an existing skill is better than creating overlap.
 
