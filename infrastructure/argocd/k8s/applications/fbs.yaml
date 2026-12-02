@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/lukasbriza/fbs-web.git
+    repoURL: git@github.com:lukasbriza/fbs-web.git
     targetRevision: master
     path: k8s/chart
     helm:
